@@ -12,7 +12,9 @@ local function is_same(t)
 end
 
 -- Part 1 = sum of the next values
-local sum = 0
+-- Part 2 = sum of prev values
+local sum1 = 0
+local sum2 = 0
 
 for _, line in ipairs(lines) do
    local m = {}
@@ -42,11 +44,20 @@ for _, line in ipairs(lines) do
    end
 
    -- extrapolate
+   -- Part 1
    local current_sum = 0
    for i = #m, 1, -1 do
       current_sum = current_sum + m[i][#m[i]]
    end
-   sum = sum + current_sum
+   sum1 = sum1 + current_sum
+
+   -- Part 2
+   current_sum = 0
+   for i = #m, 1, -1 do
+      current_sum = m[i][1] - current_sum
+   end
+   sum2 = sum2 + current_sum
 end
 
-print("Part 1 = " .. sum)
+print("Part 1 = " .. sum1)
+print("Part 2 = " .. sum2)
