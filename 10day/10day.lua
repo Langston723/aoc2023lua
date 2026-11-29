@@ -34,17 +34,14 @@ local pipes = {
 -- or more importantly, which two directions can we go?
 local start_dirs = {}
 for _, pos in ipairs(M.neighbors(start.row, start.col, #grid, #grid[1])) do
-   local dr = pos[1] - start.row
-   local dc = pos[2] - start.col
-   local back = { -dr, -dc }
-   local val = grid[pos[1]][pos[2]]
-   local dirs = pipes[val]
-   if dirs then
-      if dirs[1][1] == back[1] and dirs[1][2] == back[2] then
-         table.insert(start_dirs, { dr, dc })
-      elseif dirs[2][1] == back[1] and dirs[2][2] == back[2] then
-         table.insert(start_dirs, { dr, dc })
-      end
+   local dr, dc = pos[1] - start.row, pos[2] - start.col
+   local dirs = pipes[grid[pos[1]][pos[2]]]
+   -- stylua: ignore
+   if dirs and (
+      (dirs[1][1] == -dr and dirs[1][2] == -dc) or
+      (dirs[2][1] == -dr and dirs[2][2] == -dc)
+   ) then
+      table.insert(start_dirs, { dr, dc })
    end
 end
 
@@ -56,29 +53,21 @@ end
 assert(#start_dirs == 2, "Not a true loop?")
 
 local distance = 0
-local prev = { row = start.row, col = start.col, dir = start_dirs[1] }
+local r, c = start.row, start.col
+local dir = start_dirs[1]
+
 while true do
    distance = distance + 1
-   local nr, nc = prev.row + prev.dir[1], prev.col + prev.dir[2]
+   r = r + dir[1]
+   c = c + dir[2]
 
-   -- start?
-   if nr == start.row and nc == start.col then
+   if r == start.row and c == start.col then
       break
    end
 
-   local val = grid[nr][nc]
-   local dirs = pipes[val]
-   local curr = { row = nr, col = nc, dir = nil }
+   local dirs = pipes[grid[r][c]]
    -- forwards!
-   for _, dir in ipairs(dirs) do
-      if nr + dir[1] ~= prev.row or nc + dir[2] ~= prev.col then
-         curr.dir = dir
-      end
-   end
-
-   assert(curr.dir, "no move no good")
-
-   prev = curr
+   dir = (dirs[1][1] == -dir[1] and dirs[1][2] == -dir[2]) and dirs[2] or dirs[1]
 end
 
 -- devide by 2, round up
