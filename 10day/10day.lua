@@ -1,8 +1,9 @@
 local input = require("lib.input")
 local M = require("lib.matrix")
 
-local lines = input.lines("10day/example.txt")
+local lines = input.lines("10day/real.txt")
 
+-- create the grid
 local grid = {}
 for _, line in ipairs(lines) do
    local row = {}
@@ -12,8 +13,7 @@ for _, line in ipairs(lines) do
    grid[#grid + 1] = row
 end
 
---M.printGrid(grid)
-
+-- find the start
 local start = {}
 for r, c, val in M.each(grid) do
    if val == "S" then
@@ -21,9 +21,6 @@ for r, c, val in M.each(grid) do
    end
 end
 
-print(start.row, start.col)
-
--- what are the travel rules?
 local pipes = {
    ["|"] = { { 1, 0 }, { -1, 0 } },
    ["-"] = { { 0, 1 }, { 0, -1 } },
@@ -34,6 +31,7 @@ local pipes = {
 }
 
 -- what pipe is the starting point?
+-- or more importantly, which two directions can we go?
 local start_dirs = {}
 for _, pos in ipairs(M.neighbors(start.row, start.col, #grid, #grid[1])) do
    local dr = pos[1] - start.row
@@ -50,6 +48,39 @@ for _, pos in ipairs(M.neighbors(start.row, start.col, #grid, #grid[1])) do
    end
 end
 
-for _, dir in ipairs(start_dirs) do
-   print(dir[1], dir[2])
+-- keep track of steps
+-- go one direction
+-- until returning to the start
+-- check each new location, backwards? or forwards!
+
+assert(#start_dirs == 2, "Not a true loop?")
+
+local distance = 0
+local prev = { row = start.row, col = start.col, dir = start_dirs[1] }
+while true do
+   distance = distance + 1
+   local nr, nc = prev.row + prev.dir[1], prev.col + prev.dir[2]
+
+   -- start?
+   if nr == start.row and nc == start.col then
+      break
+   end
+
+   local val = grid[nr][nc]
+   local dirs = pipes[val]
+   local curr = { row = nr, col = nc, dir = nil }
+   -- forwards!
+   for _, dir in ipairs(dirs) do
+      if nr + dir[1] ~= prev.row or nc + dir[2] ~= prev.col then
+         curr.dir = dir
+      end
+   end
+
+   assert(curr.dir, "no move no good")
+
+   prev = curr
 end
+
+-- devide by 2, round up
+local result = math.floor(distance // 2 + 0.5)
+print("Part 1 = " .. result)
