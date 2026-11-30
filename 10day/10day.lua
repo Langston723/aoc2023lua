@@ -56,6 +56,9 @@ local distance = 0
 local r, c = start.row, start.col
 local dir = start_dirs[1]
 
+-- keep track of vertices for part 2
+local vertices = { { r = start.row, c = start.col } }
+
 while true do
    distance = distance + 1
    r = r + dir[1]
@@ -63,6 +66,12 @@ while true do
 
    if r == start.row and c == start.col then
       break
+   end
+
+   -- part 2
+   local val = grid[r][c]
+   if val == "L" or val == "J" or val == "7" or val == "F" then
+      table.insert(vertices, { r = r, c = c })
    end
 
    local dirs = pipes[grid[r][c]]
@@ -73,3 +82,18 @@ end
 -- devide by 2, round up
 local result = math.floor(distance // 2 + 0.5)
 print("Part 1 = " .. result)
+
+-- Part 2
+-- Shoelace formula
+local sum = 0
+for i = 1, #vertices do
+   local curr = vertices[i]
+   local next = vertices[(i % #vertices) + 1]
+   sum = sum + (curr.r * next.c) - (next.r * curr.c)
+end
+
+local area = math.floor(math.abs(sum) * 0.5)
+-- Pick's theorem
+local result2 = area - result + 1
+
+print("Part 2 = " .. result2)
