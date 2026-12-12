@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+
+  "runtime": {
+    "version": "Lua 5.5",
+    "path": [
+      "?.lua",
+      "?/init.lua"
+    ],
+    "pathStrict": true
+  },
+
+  "workspace": {
+    "checkThirdParty": false,
+    "library": [],
+    "ignoreDir": [
+      ".git",
+      ".vscode",
+      "node_modules",
+      "vendor",
+      "3rd",
+      "libs"
+    ]
+  },
+
+  "diagnostics": {
+    "globals": [],
+    "disable": [
+      "lowercase-global"
+    ],
+    "unusedLocalExclude": ["_*"]
+  },
+
+  "hint": {
+    "enable": true,
+    "setType": true,
+    "paramName": "All",
+    "paramType": true,
+    "arrayIndex": "Auto"
+  },
+
+  "completion": {
+    "callSnippet": "Replace",
+    "keywordSnippet": "Replace"
+  },
+
+  "telemetry": {
+    "enable": false
+  }
+}
